@@ -18,6 +18,8 @@ data class Song(
     val key: String
 ) {
     val folder: String get() = path.substringBeforeLast('/', "")
+    /** Khóa dùng để lưu trong danh sách phát. */
+    val pkey: String get() = if (path.isNotEmpty()) path else uri.toString()
 }
 
 fun fmt(ms: Long): String {

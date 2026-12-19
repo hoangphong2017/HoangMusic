@@ -78,10 +78,7 @@ object Library {
         return out
     }
 
-    /**
-     * Quét sâu: đi qua toàn bộ bộ nhớ trong và thẻ nhớ, tìm tệp nhạc chưa có trong thư viện
-     * rồi yêu cầu hệ thống lập chỉ mục. Trả về số tệp mới tìm thấy.
-     */
+    /** Quét sâu toàn bộ bộ nhớ trong và thẻ nhớ. Trả về số tệp mới tìm thấy. */
     fun deepScan(ctx: Context, known: Set<String>): Int {
         val roots = LinkedHashSet<File>()
         roots.add(Environment.getExternalStorageDirectory())
@@ -89,6 +86,11 @@ object Library {
             val p = d?.absolutePath ?: return@forEach
             if (p.contains("/Android/")) roots.add(File(p.substringBefore("/Android/")))
         }
+        return scanRoots(ctx, roots, known)
+    }
+
+    /** Tìm tệp nhạc chưa có trong thư viện bên dưới các thư mục gốc rồi nhờ hệ thống lập chỉ mục. */
+    fun scanRoots(ctx: Context, roots: Collection<File>, known: Set<String>): Int {
         val found = ArrayList<String>()
 
         fun walk(dir: File, depth: Int) {

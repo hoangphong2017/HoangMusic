@@ -20,7 +20,7 @@
         android:layout_height="wrap_content"
         android:background="@color/surface"
         app:tabIndicatorColor="@color/accent"
-        app:tabMode="fixed"
+        app:tabMode="scrollable"
         app:tabSelectedTextColor="@color/accent"
         app:tabTextColor="@color/muted" />
 

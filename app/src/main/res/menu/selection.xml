@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item android:id="@+id/action_select_all" android:title="Chọn tất cả"
+        android:icon="@drawable/ic_select_all" app:showAsAction="ifRoom" />
+    <item android:id="@+id/action_add_pl" android:title="Thêm vào danh sách phát"
+        android:icon="@drawable/ic_add" app:showAsAction="ifRoom" />
+    <item android:id="@+id/action_remove_pl" android:title="Xóa khỏi danh sách phát"
+        android:icon="@drawable/ic_remove" app:showAsAction="ifRoom" />
+</menu>

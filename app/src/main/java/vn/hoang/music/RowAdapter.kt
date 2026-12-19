@@ -21,6 +21,14 @@ class Row(
 class RowAdapter(private val onClick: (Row) -> Unit, private val onLong: (Row) -> Unit) : RecyclerView.Adapter<RowAdapter.VH>() {
     private var rows: List<Row> = emptyList()
     private var playingId: Long = -1L
+    private var selection: Set<Long> = emptySet()
+    private var selecting = false
+
+    fun setSelection(sel: Set<Long>, active: Boolean) {
+        selection = HashSet(sel)
+        selecting = active
+        notifyDataSetChanged()
+    }
 
     fun submit(r: List<Row>) {
         rows = r
@@ -51,7 +59,9 @@ class RowAdapter(private val onClick: (Row) -> Unit, private val onLong: (Row) -
         h.title.text = r.title
         h.sub.text = r.sub
         h.right.text = r.right
-        h.icon.setImageResource(r.iconRes)
+        val picked = selecting && r.song != null && r.song.id in selection
+        h.icon.setImageResource(if (picked) R.drawable.ic_check else r.iconRes)
+        h.itemView.isActivated = picked
         val playing = r.song != null && r.song.id == playingId
         val color = ContextCompat.getColor(h.itemView.context, if (playing) R.color.accent else R.color.text)
         h.title.setTextColor(color)

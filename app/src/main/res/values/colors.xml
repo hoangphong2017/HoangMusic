@@ -5,4 +5,5 @@
     <color name="muted">#8B93A1</color>
     <color name="accent">#2B8CFF</color>
     <color name="icon_bg">#181A1F</color>
+    <color name="sel_bg">#23324A</color>
 </resources>

@@ -5,12 +5,21 @@
         android:icon="@drawable/ic_search"
         app:showAsAction="ifRoom|collapseActionView"
         app:actionViewClass="androidx.appcompat.widget.SearchView" />
+    <item android:id="@+id/action_add" android:title="Thêm vào danh sách phát"
+        android:icon="@drawable/ic_add" app:showAsAction="ifRoom">
+        <menu>
+            <item android:id="@+id/action_add_one" android:title="Thêm 1 tệp…" />
+            <item android:id="@+id/action_add_multi" android:title="Chọn nhiều tệp…" />
+            <item android:id="@+id/action_add_folder" android:title="Thêm cả thư mục…" />
+            <item android:id="@+id/action_add_all" android:title="Thêm tất cả bài đã quét" />
+        </menu>
+    </item>
     <item android:id="@+id/action_shuffle" android:title="Phát ngẫu nhiên"
         android:icon="@drawable/ic_shuffle" app:showAsAction="ifRoom" />
-    <item android:id="@+id/action_refresh" android:title="Quét lại thư viện"
-        android:icon="@drawable/ic_refresh" app:showAsAction="ifRoom" />
+    <item android:id="@+id/action_refresh" android:title="Quét lại thư viện" app:showAsAction="never" />
     <item android:id="@+id/action_deep" android:title="Quét sâu toàn bộ bộ nhớ" app:showAsAction="never" />
     <item android:id="@+id/action_short" android:title="Hiện cả tệp ngắn (dưới 15 giây)"
         android:checkable="true" app:showAsAction="never" />
+    <item android:id="@+id/action_clear_pl" android:title="Xóa toàn bộ danh sách phát" app:showAsAction="never" />
     <item android:id="@+id/action_about" android:title="Giới thiệu" app:showAsAction="never" />
 </menu>
