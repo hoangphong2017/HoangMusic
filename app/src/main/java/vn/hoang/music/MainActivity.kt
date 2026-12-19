@@ -1,6 +1,7 @@
 package vn.hoang.music
 
 import android.Manifest
+import android.app.RecoverableSecurityException
 import android.content.ComponentName
 import android.content.Intent
 import android.content.SharedPreferences
@@ -11,6 +12,7 @@ import android.os.Bundle
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
+import android.provider.MediaStore
 import android.provider.Settings
 import android.view.Menu
 import android.view.MenuItem
@@ -20,6 +22,7 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -51,7 +54,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var miniProgress: ProgressBar
     private lateinit var prefs: SharedPreferences
 
-    private val adapter = RowAdapter { onRowClick(it) }
+    private val adapter = RowAdapter({ onRowClick(it) }, { onRowLong(it) })
     private val io = Executors.newSingleThreadExecutor()
     private val handler = Handler(Looper.getMainLooper())
 
@@ -107,6 +110,7 @@ class MainActivity : AppCompatActivity() {
     private fun requestPerms() {
         val p = mutableListOf(audioPerm())
         if (Build.VERSION.SDK_INT >= 33) p.add(Manifest.permission.POST_NOTIFICATIONS)
+        if (Build.VERSION.SDK_INT <= 28) p.add(Manifest.permission.WRITE_EXTERNAL_STORAGE)
         permLauncher.launch(p.toTypedArray())
     }
 
@@ -385,6 +389,83 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // ---------- Xóa bài hát ----------
+    private var pendingDelete: Song? = null
+
+    private val deleteLauncher =
+        registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { res ->
+            val s = pendingDelete
+            pendingDelete = null
+            if (s != null && res.resultCode == RESULT_OK) {
+                if (Build.VERSION.SDK_INT == 29) {
+                    // Android 10: người dùng vừa cho phép, giờ mới xóa thật
+                    try {
+                        if (contentResolver.delete(s.uri, null, null) > 0) onDeleted(s)
+                    } catch (e: Exception) {
+                        Toast.makeText(this, "Không xóa được bài hát", Toast.LENGTH_SHORT).show()
+                    }
+                } else onDeleted(s)
+            }
+        }
+
+    private fun onRowLong(r: Row) {
+        val s = r.song ?: return
+        AlertDialog.Builder(this)
+            .setTitle(s.title)
+            .setItems(arrayOf("Phát bài này", "Xóa khỏi điện thoại")) { _, i ->
+                if (i == 0) playShown(r.pos, false) else confirmDelete(s)
+            }
+            .show()
+    }
+
+    private fun confirmDelete(s: Song) {
+        AlertDialog.Builder(this)
+            .setTitle("Xóa bài hát?")
+            .setMessage("“${s.title}” sẽ bị xóa vĩnh viễn khỏi điện thoại và không thể khôi phục.")
+            .setPositiveButton("Xóa") { _, _ -> deleteSong(s) }
+            .setNegativeButton("Hủy", null)
+            .show()
+    }
+
+    private fun deleteSong(s: Song) {
+        pendingDelete = s
+        try {
+            if (Build.VERSION.SDK_INT >= 30) {
+                val pi = MediaStore.createDeleteRequest(contentResolver, listOf(s.uri))
+                deleteLauncher.launch(IntentSenderRequest.Builder(pi.intentSender).build())
+            } else {
+                val n = contentResolver.delete(s.uri, null, null)
+                pendingDelete = null
+                if (n > 0) onDeleted(s)
+                else Toast.makeText(this, "Không xóa được bài hát", Toast.LENGTH_SHORT).show()
+            }
+        } catch (e: SecurityException) {
+            if (Build.VERSION.SDK_INT >= 29 && e is RecoverableSecurityException) {
+                deleteLauncher.launch(IntentSenderRequest.Builder(e.userAction.actionIntent.intentSender).build())
+            } else {
+                pendingDelete = null
+                Toast.makeText(this, "Chưa có quyền xóa tệp này", Toast.LENGTH_SHORT).show()
+            }
+        } catch (e: Exception) {
+            pendingDelete = null
+            Toast.makeText(this, "Không xóa được bài hát", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun onDeleted(s: Song) {
+        all = all.filter { it.id != s.id }
+        controller?.let { c ->
+            for (i in 0 until c.mediaItemCount) {
+                if (c.getMediaItemAt(i).mediaId == s.id.toString()) {
+                    c.removeMediaItem(i)
+                    break
+                }
+            }
+        }
+        refresh()
+        Toast.makeText(this, "Đã xóa “${s.title}”", Toast.LENGTH_SHORT).show()
+    }
+
     // ---------- Menu ----------
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.main, menu)
@@ -443,7 +524,7 @@ class MainActivity : AppCompatActivity() {
                         "• Tự quét nhạc trong máy, có “Quét sâu” để tìm tệp ở mọi thư mục và thẻ nhớ.\n" +
                         "• Phát nền, điều khiển trên thông báo và màn hình khóa.\n" +
                         "• Định dạng: MP3, AAC/M4A, FLAC, WAV, OGG, OPUS, AMR, MKA…\n" +
-                        "• Tìm kiếm không cần gõ dấu, hẹn giờ tắt nhạc, đổi tốc độ phát."
+                        "• Tìm kiếm không cần gõ dấu, hẹn giờ tắt nhạc, đổi tốc độ phát.\n• Nhấn giữ một bài hát để xóa khỏi điện thoại."
                 )
                 .setPositiveButton("Đóng", null)
                 .show()

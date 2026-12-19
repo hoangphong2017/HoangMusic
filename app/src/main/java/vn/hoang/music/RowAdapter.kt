@@ -18,7 +18,7 @@ class Row(
     val groupKey: String?
 )
 
-class RowAdapter(private val onClick: (Row) -> Unit) : RecyclerView.Adapter<RowAdapter.VH>() {
+class RowAdapter(private val onClick: (Row) -> Unit, private val onLong: (Row) -> Unit) : RecyclerView.Adapter<RowAdapter.VH>() {
     private var rows: List<Row> = emptyList()
     private var playingId: Long = -1L
 
@@ -56,5 +56,6 @@ class RowAdapter(private val onClick: (Row) -> Unit) : RecyclerView.Adapter<RowA
         val color = ContextCompat.getColor(h.itemView.context, if (playing) R.color.accent else R.color.text)
         h.title.setTextColor(color)
         h.itemView.setOnClickListener { onClick(r) }
+        h.itemView.setOnLongClickListener { onLong(r); true }
     }
 }
