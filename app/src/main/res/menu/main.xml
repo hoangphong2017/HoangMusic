@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item android:id="@+id/action_search" android:title="Tìm kiếm"
+        android:icon="@drawable/ic_search"
+        app:showAsAction="ifRoom|collapseActionView"
+        app:actionViewClass="androidx.appcompat.widget.SearchView" />
+    <item android:id="@+id/action_shuffle" android:title="Phát ngẫu nhiên"
+        android:icon="@drawable/ic_shuffle" app:showAsAction="ifRoom" />
+    <item android:id="@+id/action_refresh" android:title="Quét lại thư viện"
+        android:icon="@drawable/ic_refresh" app:showAsAction="ifRoom" />
+    <item android:id="@+id/action_deep" android:title="Quét sâu toàn bộ bộ nhớ" app:showAsAction="never" />
+    <item android:id="@+id/action_short" android:title="Hiện cả tệp ngắn (dưới 15 giây)"
+        android:checkable="true" app:showAsAction="never" />
+    <item android:id="@+id/action_about" android:title="Giới thiệu" app:showAsAction="never" />
+</menu>
